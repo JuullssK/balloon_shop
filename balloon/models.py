@@ -23,7 +23,7 @@ class Balloon(models.Model):
     color = models.CharField(max_length=100, verbose_name="Цвет")
     size = models.CharField(max_length=100, verbose_name="Размер")
 
-    image = models.CharField(max_length=255, verbose_name="Главное изображение", blank=True, null=True)
+    image = models.ImageField(upload_to='balloons/', blank=True, null=True)
 
     class Meta:
         verbose_name = "Шар"

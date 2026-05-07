@@ -35,11 +35,9 @@
     }
 
     .card img {
-        width: 100%;
-        height: 200px;
-        object-fit: cover;
-        border-radius: 10px;
-        margin-bottom: 12px;
+    height: 300px;
+    object-fit: cover;
+    border-radius: 10px;
     }
 
     .title {
@@ -84,7 +82,7 @@
 <div class="grid">
     {% for b in balloons %}
         <div class="card">
-            <img src="{{ b.image }}" alt="{{ b.title }}">
+            <img src="{{ b.image.url }}" alt="{{ b.title }}">
             <div class="title">{{ b.title }}</div>
             <div class="price">{{ b.price }} р</div>
             <div class="category">Категория: {{ b.category.name }}</div>
