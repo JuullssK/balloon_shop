@@ -113,6 +113,12 @@
             <div class="price">{{ b.price }} р</div>
             <div class="category">Категория: {{ b.category.name }}</div>
             <a href="{% url 'balloon:balloon_detail' pk=b.id %}" class="btn">Подробнее</a>
+            {% if b.id in favorite_ids %}
+                💔
+            {% else %}
+                ❤️
+            {% endif %}
+
         </div>
     {% empty %}
         <p>Товаров пока нет.</p>

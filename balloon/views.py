@@ -1,6 +1,8 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import DetailView
 from .models import Balloon
+from .models import Favorite
+
 
 def home(request):
     balloons = Balloon.objects.all()
@@ -18,11 +20,16 @@ def home(request):
         balloons = balloons.order_by('title')
     elif sort_option == 'title_desc':
         balloons = balloons.order_by('-title')
+        
+    favorite_ids = []
+    if request.user.is_authenticated:
+        favorite_ids = Favorite.objects.filter(user=request.user).values_list('balloon_id', flat=True)
 
     return render(request, 'balloon/home.html', {
         'balloons': balloons,
         'search_query': search_query,
         'sort_option': sort_option,
+        'favorite_ids': favorite_ids,
     })
 
 class BalloonDetailView(DetailView):
@@ -34,4 +41,38 @@ class BalloonDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         balloon = self.object
         context['images'] = balloon.images.all()
+        
+        if self.request.user.is_authenticated:
+            context['is_favorite'] = Favorite.objects.filter(
+                user=self.request.user,
+                balloon=balloon
+            ).exists()
+        else:
+            context['is_favorite'] = False
+        
         return context
+
+def toggle_favorite(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    balloon = get_object_or_404(Balloon, pk=pk)
+
+    fav = Favorite.objects.filter(user=request.user, balloon=balloon)
+
+    if fav.exists():
+        fav.delete() 
+    else:
+        Favorite.objects.create(user=request.user, balloon=balloon) 
+
+    return redirect('balloon:balloon_detail', pk=pk)
+
+def favorites_list(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    favorites = Favorite.objects.filter(user=request.user).select_related('balloon')
+
+    return render(request, 'balloon/favorites.html', {
+        'favorites': favorites
+    })
