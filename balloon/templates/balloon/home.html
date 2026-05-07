@@ -1,81 +1,7 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-    <meta charset="UTF-8">
-    <title>Магазин шаров</title>
+{% extends "base.html" %}
+{% block title %}Каталог{% endblock %}
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-            margin: 0;
-            padding: 20px;
-        }
-
-        h1 {
-            text-align: center;
-            margin-bottom: 30px;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 20px;
-            padding: 10px;
-        }
-
-        .card {
-            background: white;
-            border-radius: 10px;
-            padding: 15px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            transition: 0.3s;
-        }
-
-        .card img {
-            width: 100%;
-            height: 180px;
-            object-fit: cover;
-            border-radius: 8px;
-            margin-bottom: 10px;
-        }
-
-        .title {
-            font-size: 18px;
-            font-weight: bold;
-            margin-bottom: 8px;
-        }
-
-        .price {
-            font-size: 16px;
-            color: #e91e63;
-            font-weight: bold;
-            margin-bottom: 10px;
-        }
-
-        .category {
-            font-size: 14px;
-            color: #777;
-            margin-bottom: 10px;
-        }
-
-        .btn {
-            display: inline-block;
-            padding: 8px 12px;
-            background: #2196f3;
-            color: white;
-            text-decoration: none;
-            border-radius: 6px;
-            font-size: 14px;
-        }
-
-        .btn:hover {
-            background: #1976d2;
-        }
-    </style>
-</head>
-
-<body>
+{% block content %}
 
 <h1>Наши шары</h1>
 
@@ -88,10 +14,7 @@
             <div class="category">Категория: {{ b.category.name }}</div>
             <a href="{% url 'balloon:balloon_detail' pk=b.id %}" class="btn">Подробнее</a>
         </div>
-    {% empty %}
-        <p>Товаров пока нет.</p>
     {% endfor %}
 </div>
 
-</body>
-</html>
+{% endblock %}
