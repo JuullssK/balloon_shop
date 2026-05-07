@@ -76,6 +76,32 @@
         background: #e63b5a;
     }
 </style>
+<form method="get" style="display:flex; gap:10px; margin-bottom:20px;">
+
+    <input type="text" name="search"
+           placeholder="Поиск..."
+           value="{{ search_query }}"
+           style="padding:10px; width:250px; border-radius:8px; border:1px solid #ccc;">
+
+    <select name="sort" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
+        <option value="">Сортировка</option>
+        <option value="price_asc"  {% if sort_option == 'price_asc' %}selected{% endif %}>Дороже</option>
+        <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>Дешевле</option>
+        <option value="title_asc"  {% if sort_option == 'title_asc' %}selected{% endif %}>Название A-Я</option>
+        <option value="title_desc" {% if sort_option == 'title_desc' %}selected{% endif %}>Название Я-А</option>
+    </select>
+
+    <button type="submit"
+            style="padding:10px 18px; background:#ff4d6d; color:white; border:none; border-radius:8px;">
+        Применить
+    </button>
+
+    <a href="{% url 'balloon:catalog' %}"
+       style="padding:10px 18px; background:#ccc; color:black; border-radius:8px; text-decoration:none;">
+        Сбросить
+    </a>
+</form>
+
 
 <h1>Наши шары</h1>
 

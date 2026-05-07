@@ -1,9 +1,9 @@
 from django.urls import path
-from . import views
+from .views import home, BalloonDetailView
 
 app_name = 'balloon'
 
 urlpatterns = [
-    path('', views.home, name='catalog'),
-    path('balloon/<int:pk>/', views.balloon_detail, name='balloon_detail'),
+    path('', home, name='catalog'),
+    path('balloon/<int:pk>/', BalloonDetailView.as_view(), name='balloon_detail'),
 ]
