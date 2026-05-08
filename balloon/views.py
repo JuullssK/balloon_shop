@@ -6,6 +6,8 @@ from .models import Category
 from .models import Review
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
 
 def home(request):
     balloons = Balloon.objects.all()
@@ -137,3 +139,20 @@ def delete_review(request, review_id):
         review.delete()
 
     return redirect('balloon:balloon_detail', pk=review.balloon.id)
+
+@login_required
+def profile_view(request):
+    my_reviews = Review.objects.filter(user=request.user).order_by('-created_at')
+    return render(request, 'balloon/profile.html', {'my_reviews': my_reviews})
+
+@login_required
+def delete_review(request, pk):
+    review = get_object_or_404(Review, pk=pk)
+
+    if review.author != request.user:
+        messages.error(request, "Вы не можете удалить чужой комментарий.")
+        return redirect('profile')
+
+    review.delete()
+    messages.success(request, "Комментарий удалён.")
+    return redirect('profile')

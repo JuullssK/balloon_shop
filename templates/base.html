@@ -97,9 +97,10 @@
 
     <div class="auth">
         {% if user.is_authenticated %}
-            <span style="font-weight: 600; color:#555;">
+            <a href="{% url 'balloon:profile' %}">
                 {{ user.username }}
-            </span>
+            </a>
+            
 
             <form action="{% url 'logout' %}" method="post" style="display:inline;">
                 {% csrf_token %}

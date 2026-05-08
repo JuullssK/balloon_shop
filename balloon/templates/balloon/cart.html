@@ -1,0 +1,37 @@
+<h1>Корзина</h1>
+
+{% for item in items %}
+<div class="cart-item">
+    <img src="{{ item.balloon.image.url }}" width="80">
+
+    <div class="cart-info">
+        <h3>{{ item.balloon.title }}</h3>
+        <p>{{ item.balloon.price }} ₽</p>
+
+        <div class="cart-controls">
+            <form action="{% url 'balloon:cart_decrease' item.balloon.id %}" method="post">
+                {% csrf_token %}
+                <button>-</button>
+            </form>
+
+            <span>{{ item.quantity }}</span>
+
+            <form action="{% url 'balloon:cart_increase' item.balloon.id %}" method="post">
+                {% csrf_token %}
+                <button>+</button>
+            </form>
+        </div>
+
+        <form action="{% url 'balloon:toggle_favorite' item.balloon.id %}" method="post">
+            {% csrf_token %}
+            {% if item.balloon.id in favorite_ids %}
+                <button class="fav-btn">★ В избранном</button>
+            {% else %}
+                <button class="fav-btn">☆ В избранное</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+{% empty %}
+<p>Корзина пуста</p>
+{% endfor %}
