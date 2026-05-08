@@ -1,5 +1,5 @@
 from django.urls import path
-from .views import home, BalloonDetailView, toggle_favorite, favorites_list, register
+from .views import home, BalloonDetailView, toggle_favorite, favorites_list, register, toggle_favorite_favorites, add_review, delete_review
 
 app_name = 'balloon'
 
@@ -9,5 +9,9 @@ urlpatterns = [
     
     path('favorites/', favorites_list, name='favorites_list'),
     path('favorites/toggle/<int:pk>/', toggle_favorite, name='toggle_favorite'),
+    path('favorites/remove/<int:pk>/', toggle_favorite_favorites, name='toggle_favorite_favorites'),
     path('register/', register, name='register'),
+    path('balloon/<int:pk>/review/', add_review, name='add_review'),
+    path('review/<int:review_id>/delete/', delete_review, name='delete_review'),
+
 ]

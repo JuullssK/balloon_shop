@@ -89,6 +89,42 @@
     .btn-cart:hover {
         background: #1976d2;
     }
+    .fav-btn {
+    margin-top: 15px;
+    padding: 10px 16px;
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.fav-btn:hover {
+    background: #e63b5a;
+}
+.reviews-block { margin-top: 20px; }
+.review-item {
+    background: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid #eee;
+    margin-bottom: 12px;
+}
+.review-date { font-size: 12px; color: #888; }
+.review-textarea {
+    width: 100%; padding: 10px;
+    border-radius: 8px; border: 1px solid #ccc;
+}
+.review-btn, .delete-review-btn {
+    margin-top: 10px; padding: 8px 12px;
+    background: #ff4d6d; color: white;
+    border: none; border-radius: 8px;
+    cursor: pointer;
+}
+.delete-review-btn { background: #888; }
+
 </style>
 
 <div class="product-container">
@@ -118,13 +154,49 @@
         </div>
 
         <a href="#" class="btn-cart">Добавить в корзину</a>
-        {% if b.id in favorite_ids %}
-                💔
-            {% else %}
-                ❤️
-            {% endif %}
-    </div>
+        
+        <form action="{% url 'balloon:toggle_favorite' balloon.id %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="fav-btn">
+                {% if is_favorite %}
+                    ★
+                {% else %}
+                    ☆
+                {% endif %}
+            </button>
+        </form>
 
+    </div>
 </div>
+
+<h2>Отзывы</h2>
+
+<div class="reviews-block">
+    {% for review in balloon.reviews.all %}
+        <div class="review-item">
+            <strong>{{ review.user.username }}</strong>
+            <span class="review-date">{{ review.created_at|date:"d.m.Y H:i" }}</span>
+            <p>{{ review.text }}</p>
+
+            {% if user == review.user %}
+                <form action="{% url 'balloon:delete_review' review.id %}" method="post">
+                    {% csrf_token %}
+                    <button class="delete-review-btn">Удалить</button>
+                </form>
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Пока нет отзывов. Будьте первым!</p>
+    {% endfor %}
+</div>
+{% if user.is_authenticated %}
+<form action="{% url 'balloon:add_review' balloon.id %}" method="post" class="review-form">
+    {% csrf_token %}
+    <textarea name="text" class="review-textarea" placeholder="Введите текст отзыва…" rows="3"></textarea>
+    <button type="submit" class="review-btn">Оставить отзыв</button>
+</form>
+{% else %}
+<p>Чтобы оставить отзыв, <a href="{% url 'login' %}">войдите в аккаунт</a>.</p>
+{% endif %}
 
 {% endblock %}

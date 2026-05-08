@@ -118,3 +118,12 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.balloon.title} x {self.quantity}"
+
+class Review(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    balloon = models.ForeignKey(Balloon, on_delete=models.CASCADE, related_name='reviews')
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Отзыв от {self.user.username}"

@@ -76,7 +76,7 @@
                 <div class="fav-price">{{ fav.balloon.price }} р</div>
             </a>
 
-            <form action="{% url 'balloon:toggle_favorite' fav.balloon.id %}" method="post">
+            <form action="{% url 'balloon:toggle_favorite_favorites' fav.balloon.id %}" method="post">
                 {% csrf_token %}
                 <button type="submit" class="fav-remove-btn">
                     Удалить из избранных

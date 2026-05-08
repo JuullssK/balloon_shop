@@ -2,6 +2,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import DetailView
 from .models import Balloon
 from .models import Favorite
+from .models import Category
+from .models import Review
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 
@@ -11,6 +13,12 @@ def home(request):
     search_query = request.GET.get('search', '').strip()
     if search_query:
         balloons = balloons.filter(title__icontains=search_query)
+        
+    category_id = request.GET.get('category')
+    if category_id:
+        balloons = balloons.filter(category_id=category_id)
+
+    categories = Category.objects.all()
 
     sort_option = request.GET.get('sort', '')
     if sort_option == 'price_asc':
@@ -31,6 +39,8 @@ def home(request):
         'search_query': search_query,
         'sort_option': sort_option,
         'favorite_ids': favorite_ids,
+        'categories': categories,
+        'selected_category': category_id,
     })
 
 class BalloonDetailView(DetailView):
@@ -42,15 +52,15 @@ class BalloonDetailView(DetailView):
         context = super().get_context_data(**kwargs)
         balloon = self.object
         context['images'] = balloon.images.all()
-        
+       
         if self.request.user.is_authenticated:
             context['is_favorite'] = Favorite.objects.filter(
                 user=self.request.user,
                 balloon=balloon
             ).exists()
         else:
-            context['is_favorite'] = False
-        
+                context['is_favorite'] = False
+
         return context
 
 def toggle_favorite(request, pk):
@@ -67,6 +77,19 @@ def toggle_favorite(request, pk):
         Favorite.objects.create(user=request.user, balloon=balloon) 
 
     return redirect('balloon:balloon_detail', pk=pk)
+
+def toggle_favorite_favorites(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    balloon = get_object_or_404(Balloon, pk=pk)
+
+    fav = Favorite.objects.filter(user=request.user, balloon=balloon)
+    if fav.exists():
+        fav.delete()
+
+    return redirect('balloon:favorites_list')
+
 
 def favorites_list(request):
     if not request.user.is_authenticated:
@@ -89,3 +112,28 @@ def register(request):
         form = UserCreationForm()
 
     return render(request, 'balloon/register.html', {'form': form})
+
+def add_review(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    balloon = get_object_or_404(Balloon, pk=pk)
+
+    if request.method == 'POST':
+        text = request.POST.get('text')
+        if text.strip():
+            Review.objects.create(
+                user=request.user,
+                balloon=balloon,
+                text=text
+            )
+
+    return redirect('balloon:balloon_detail', pk=pk)
+
+def delete_review(request, review_id):
+    review = get_object_or_404(Review, id=review_id)
+
+    if request.user == review.user:
+        review.delete()
+
+    return redirect('balloon:balloon_detail', pk=review.balloon.id)

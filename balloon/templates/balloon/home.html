@@ -75,16 +75,44 @@
     .btn:hover {
         background: #e63b5a;
     }
+    .fav-btn {
+    margin-top: 15px;
+    padding: 10px 16px;
+    background: #ff4d6d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.fav-btn:hover {
+    background: #e63b5a;
+}
+
 </style>
 <form method="get" style="display:flex; gap:10px; margin-bottom:20px;">
+
+
 
     <input type="text" name="search"
            placeholder="Поиск..."
            value="{{ search_query }}"
            style="padding:10px; width:250px; border-radius:8px; border:1px solid #ccc;">
 
+    <select name="category" onchange="this.form.submit()">
+        <option value="">Все категории</option>
+
+        {% for c in categories %}
+            <option value="{{ c.id }}" {% if selected_category == c.id|stringformat:'s' %}selected{% endif %}>
+                {{ c.name }}
+            </option>
+        {% endfor %}
+    </select>
+
     <select name="sort" style="padding:10px; border-radius:8px; border:1px solid #ccc;">
-        <option value="">Сортировка</option>
+        <option value="">Без сортировки</option>
         <option value="price_asc"  {% if sort_option == 'price_asc' %}selected{% endif %}>Дороже</option>
         <option value="price_desc" {% if sort_option == 'price_desc' %}selected{% endif %}>Дешевле</option>
         <option value="title_asc"  {% if sort_option == 'title_asc' %}selected{% endif %}>Название A-Я</option>
@@ -113,11 +141,6 @@
             <div class="price">{{ b.price }} р</div>
             <div class="category">Категория: {{ b.category.name }}</div>
             <a href="{% url 'balloon:balloon_detail' pk=b.id %}" class="btn">Подробнее</a>
-            {% if b.id in favorite_ids %}
-                💔
-            {% else %}
-                ❤️
-            {% endif %}
 
         </div>
     {% empty %}
