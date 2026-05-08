@@ -118,6 +118,11 @@
         </div>
 
         <a href="#" class="btn-cart">Добавить в корзину</a>
+        {% if b.id in favorite_ids %}
+                💔
+            {% else %}
+                ❤️
+            {% endif %}
     </div>
 
 </div>

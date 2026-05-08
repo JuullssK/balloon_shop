@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<h2>Вход в аккаунт</h2>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <button type="submit"
+            style="padding: 10px 20px; background:#ff4d6d; color:white; border:none; border-radius:8px;">
+        Войти
+    </button>
+</form>
+{% endblock %}

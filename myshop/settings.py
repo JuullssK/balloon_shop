@@ -120,3 +120,6 @@ STATIC_URL = '/static/'
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+LOGOUT_REDIRECT_URL = 'balloon:catalog'
+LOGIN_REDIRECT_URL = 'balloon:catalog'

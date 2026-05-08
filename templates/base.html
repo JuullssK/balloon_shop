@@ -95,10 +95,17 @@
             <a href="#">Корзина</a>
         </nav>
 
-        <div class="auth">
-            <a href="#">Войти</a>
-            <a href="#">Регистрация</a>
-        </div>
+            {% if user.is_authenticated %}
+            <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:none; border:none; cursor:pointer;">
+                    Выйти
+                </button>
+            </form>
+            {% else %}
+                <a href="{% url 'login' %}">Войти</a>
+                <a href="{% url 'balloon:register' %}">Регистрация</a>
+            {% endif %}
 
     </div>
 </header>

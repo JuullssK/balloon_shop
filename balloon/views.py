@@ -2,7 +2,8 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.views.generic import DetailView
 from .models import Balloon
 from .models import Favorite
-
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
 
 def home(request):
     balloons = Balloon.objects.all()
@@ -76,3 +77,15 @@ def favorites_list(request):
     return render(request, 'balloon/favorites.html', {
         'favorites': favorites
     })
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('login')
+    else:
+        form = UserCreationForm()
+
+    return render(request, 'balloon/register.html', {'form': form})
