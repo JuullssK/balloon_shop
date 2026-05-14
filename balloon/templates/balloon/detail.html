@@ -152,8 +152,10 @@
 
             <p class="description">{{ balloon.description }}</p>
         </div>
-
-        <a href="#" class="btn-cart">Добавить в корзину</a>
+        <form action="{% url 'balloon:cart_add' balloon.id %}" method="post">
+            {% csrf_token %}
+            <button class="btn-cart">Добавить в корзину</button>
+        </form>
         
         <form action="{% url 'balloon:toggle_favorite' balloon.id %}" method="post">
             {% csrf_token %}

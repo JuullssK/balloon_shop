@@ -152,13 +152,13 @@ def profile_view(request):
 def delete_review(request, pk):
     review = get_object_or_404(Review, pk=pk)
 
-    if review.author != request.user:
+    if review.user != request.user:
         messages.error(request, "Вы не можете удалить чужой комментарий.")
-        return redirect('profile')
+        return redirect('balloon:balloon_detail', pk=review.balloon.id)
 
     review.delete()
     messages.success(request, "Комментарий удалён.")
-    return redirect('profile')
+    return redirect('balloon:balloon_detail', pk=review.balloon.id)
 
 def cart_add(request, pk):
     if not request.user.is_authenticated:
