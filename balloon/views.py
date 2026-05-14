@@ -5,6 +5,7 @@ from .models import Favorite
 from .models import Category
 from .models import Review
 from .models import CartItem
+from .models import OrderItem
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -215,27 +216,48 @@ def cart_delete(request, pk):
     item.delete()
     return redirect('balloon:cart')
 
+@login_required
 def make_order(request):
-    if not request.user.is_authenticated:
-        return redirect('login')
-
     items = CartItem.objects.filter(user=request.user)
-    if not items.exists():
-        return redirect('balloon:cart')
+    favorite_ids = Favorite.objects.filter(user=request.user).values_list('balloon_id', flat=True)
+    total_price = sum(i.balloon.price * i.quantity for i in items)
+    total_quantity = sum(i.quantity for i in items)
 
-    total_price = sum(item.balloon.price * item.quantity for item in items)
-    total_quantity = sum(item.quantity for item in items)
-
-    if request.method == 'POST':
+    if request.method == "POST":
         form = OrderForm(request.POST)
+
         if form.is_valid():
             order = form.save(commit=False)
+            order.user = request.user
             order.total_price = total_price
-            order.total_quantity = total_quantity
             order.save()
+
+            for item in items:
+                OrderItem.objects.create(
+                    order=order,
+                    balloon=item.balloon,
+                    quantity=item.quantity,
+                    price=item.balloon.price
+                )
 
             items.delete()
 
-            return redirect('balloon:cart')
+            messages.success(request, "Заказ успешно оформлен!")
+            return redirect('balloon:catalog')
 
-    return redirect('balloon:cart')
+        return render(request, "balloon/cart.html", {
+            "items": items,
+            "favorite_ids": favorite_ids,
+            "total_price": total_price,
+            "total_quantity": total_quantity,
+            "form": form,
+        })
+
+    form = OrderForm()
+    return render(request, "balloon/cart.html", {
+        "items": items,
+        "favorite_ids": favorite_ids,
+        "total_price": total_price,
+        "total_quantity": total_quantity,
+        "form": form,
+    })

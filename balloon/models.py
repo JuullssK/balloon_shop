@@ -84,10 +84,9 @@ class Order(models.Model):
 
     total_price = models.DecimalField(max_digits=10, decimal_places=2, verbose_name="Сумма заказа")
 
-    name = models.CharField(max_length=255, verbose_name="Имя")
-    phone = models.CharField(max_length=50, verbose_name="Телефон")
-    email = models.EmailField(verbose_name="Email")
-    address = models.TextField(verbose_name="Адрес")
+    name = models.CharField(max_length=255, verbose_name="Имя", blank=False)
+    phone = models.CharField(max_length=50, verbose_name="Телефон", blank=False)
+    email = models.EmailField(verbose_name="Email", blank=False)
     comment = models.TextField(blank=True, verbose_name="Комментарий")
 
     status = models.CharField(

@@ -198,6 +198,11 @@
     background: linear-gradient(135deg, #ff3355, #ff4d6d);
 }
 
+.error{
+    color: #ff6b8b;
+    margin-bottom: 20px;
+}
+
 </style>
 <h1 class="cart-title">Корзина</h1>
 
@@ -244,15 +249,22 @@
         <p>Общее количество: <strong>{{ total_quantity }}</strong></p>
         <p>Общая сумма: <strong>{{ total_price }} р.</strong></p>
 
-        <div class="order-form">
-            <h3>Оформление заказа</h3>
+    <form action="{% url 'balloon:make_order' %}" method="post" class="order-form">
+        {% csrf_token %}
 
-            <form action="{% url 'balloon:make_order' %}" method="post">
-                {% csrf_token %}
-                {{ form.as_p }}
-                <button class="order-btn">Оформить заказ</button>
-            </form>
-        </div>
+        {% for field in form %}
+            <div class="form-group">
+                {{ field.label_tag }}
+                {{ field }}
+
+                {% if field.errors %}
+                    <div class="error">{{ field.errors.0 }}</div>
+                {% endif %}
+            </div>
+        {% endfor %}
+
+        <button class="order-btn">Оформить заказ</button>
+    </form>
 
     </div>
 
