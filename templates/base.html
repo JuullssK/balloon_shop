@@ -91,7 +91,12 @@
 
         <nav class="nav">
             <a href="{% url 'balloon:catalog' %}">Каталог</a>
-            <a href="{% url 'balloon:favorites_list' %}">Избранное</a>
+            <a href="{% url 'balloon:favorites_list' %}">
+                Избранное
+                {% if user.is_authenticated %}
+                    ({{ user.favorite_set.count }})
+                {% endif %}
+            </a>
             <a href="#">Корзина</a>
         </nav>
 
