@@ -97,7 +97,9 @@
                     ({{ user.favorite_set.count }})
                 {% endif %}
             </a>
-            <a href="#">Корзина</a>
+            <a href="{% url 'balloon:cart' %}">
+                Корзина ({{ cart_total_count }})
+            </a>
         </nav>
 
     <div class="auth">

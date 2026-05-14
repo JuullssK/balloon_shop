@@ -139,6 +139,10 @@
             <div class="price">{{ b.price }} р</div>
             <div class="category">Категория: {{ b.category.name }}</div>
             <a href="{% url 'balloon:balloon_detail' pk=b.id %}" class="btn">Подробнее</a>
+            <form action="{% url 'balloon:cart_add' b.id %}" method="post">
+                {% csrf_token %}
+                <button class="btn-cart">В корзину</button>
+            </form>
 
         </div>
     {% empty %}

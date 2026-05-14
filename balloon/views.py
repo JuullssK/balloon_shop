@@ -4,10 +4,13 @@ from .models import Balloon
 from .models import Favorite
 from .models import Category
 from .models import Review
+from .models import CartItem
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from .forms import OrderForm
+
 
 def home(request):
     balloons = Balloon.objects.all()
@@ -78,7 +81,7 @@ def toggle_favorite(request, pk):
     else:
         Favorite.objects.create(user=request.user, balloon=balloon) 
 
-    return redirect('balloon:balloon_detail', pk=pk)
+    return redirect(request.META.get('HTTP_REFERER', 'balloon:catalog'))
 
 def toggle_favorite_favorites(request, pk):
     if not request.user.is_authenticated:
@@ -156,3 +159,83 @@ def delete_review(request, pk):
     review.delete()
     messages.success(request, "Комментарий удалён.")
     return redirect('profile')
+
+def cart_add(request, pk):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    balloon = get_object_or_404(Balloon, pk=pk)
+    item, created = CartItem.objects.get_or_create(
+        user=request.user,
+        balloon=balloon
+    )
+
+    if not created:
+        item.quantity += 1
+        item.save()
+
+    return redirect(request.META.get('HTTP_REFERER', 'balloon:catalog'))
+
+def cart_increase(request, pk):
+    item = get_object_or_404(CartItem, user=request.user, balloon_id=pk)
+    item.quantity += 1
+    item.save()
+    return redirect('balloon:cart')
+
+def cart_decrease(request, pk):
+    item = get_object_or_404(CartItem, user=request.user, balloon_id=pk)
+
+    if item.quantity > 1:
+        item.quantity -= 1
+        item.save()
+    else:
+        item.delete()
+
+    return redirect('balloon:cart')
+
+def cart(request):
+    items = CartItem.objects.filter(user=request.user)
+    favorite_ids = Favorite.objects.filter(user=request.user).values_list('balloon_id', flat=True)
+
+    total_price = sum(item.balloon.price * item.quantity for item in items)
+    total_quantity = sum(item.quantity for item in items)
+
+    form = OrderForm()
+
+    return render(request, 'balloon/cart.html', {
+        'items': items,
+        'favorite_ids': favorite_ids,
+        'total_price': total_price,
+        'total_quantity': total_quantity,
+        'form': form,
+    })
+
+def cart_delete(request, pk):
+    item = get_object_or_404(CartItem, user=request.user, balloon_id=pk)
+    item.delete()
+    return redirect('balloon:cart')
+
+def make_order(request):
+    if not request.user.is_authenticated:
+        return redirect('login')
+
+    items = CartItem.objects.filter(user=request.user)
+    if not items.exists():
+        return redirect('balloon:cart')
+
+    total_price = sum(item.balloon.price * item.quantity for item in items)
+    total_quantity = sum(item.quantity for item in items)
+
+    if request.method == 'POST':
+        form = OrderForm(request.POST)
+        if form.is_valid():
+            order = form.save(commit=False)
+            order.total_price = total_price
+            order.total_quantity = total_quantity
+            order.save()
+
+            items.delete()
+
+            return redirect('balloon:cart')
+
+    return redirect('balloon:cart')

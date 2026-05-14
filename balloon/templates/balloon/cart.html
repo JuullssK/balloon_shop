@@ -1,12 +1,214 @@
-<h1>Корзина</h1>
+{% extends "base.html" %}
+{% block title %}{{ balloon.title }}{% endblock %}
 
+{% block content %}
+<style>
+.cart-title {
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 30px;
+    color: #2c2c2c;
+    text-align: center;
+    letter-spacing: 0.5px;
+}
+
+.cart-item {
+    display: flex;
+    gap: 25px;
+    background: #fff;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid #f0f0f0;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cart-item:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+.cart-item img {
+    width: 140px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+}
+
+.cart-info h3 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    color: #222;
+}
+
+.cart-info p {
+    margin: 8px 0 14px;
+    font-size: 18px;
+    font-weight: 600;
+    color: #ff4d6d;
+}
+
+.cart-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.cart-controls button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: linear-gradient(135deg, #ff6b8b, #ff4d6d);
+    color: white;
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cart-controls button:hover {
+    background: linear-gradient(135deg, #ff3355, #ff4d6d);
+}
+
+.cart-controls span {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.fav-btn {
+    margin-top: 12px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    border: none;
+    background: #f7f7f7;
+    cursor: pointer;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.fav-btn:hover {
+    background: #ff4d6d;
+    color: white;
+}
+
+.cart-summary {
+    background: #fff;
+    padding: 25px;
+    border-radius: 16px;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+    margin-top: 30px;
+}
+
+.cart-summary p {
+    font-size: 18px;
+    margin: 8px 0;
+    color: #333;
+}
+
+.order-btn {
+    margin-top: 20px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #ff6b8b, #ff4d6d);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.order-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #ff3355, #ff4d6d);
+}
+
+.empty-cart {
+    font-size: 22px;
+    color: #777;
+    text-align: center;
+    margin-top: 40px;
+}
+.order-form {
+    margin-top: 25px;
+    padding: 25px;
+    background: #ffffff;
+    border-radius: 16px;
+    border: 1px solid #f0f0f0;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+}
+
+.order-form h3 {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #333;
+}
+
+.order-form p {
+    margin-bottom: 18px;
+}
+
+.order-form label {
+    font-size: 15px;
+    font-weight: 600;
+    color: #444;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.order-form input,
+.order-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: #fafafa;
+    font-size: 15px;
+    transition: all 0.2s ease;
+}
+
+.order-form input:focus,
+.order-form textarea:focus {
+    border-color: #ff6b8b;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 107, 139, 0.25);
+    outline: none;
+}
+
+.order-btn {
+    margin-top: 10px;
+    padding: 12px 24px;
+    background: linear-gradient(135deg, #ff6b8b, #ff4d6d);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s ease, background 0.2s ease;
+    width: 100%;
+}
+
+.order-btn:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #ff3355, #ff4d6d);
+}
+
+</style>
+<h1 class="cart-title">Корзина</h1>
+
+{% if items %}
 {% for item in items %}
 <div class="cart-item">
-    <img src="{{ item.balloon.image.url }}" width="80">
+    <img src="{{ item.balloon.image.url }}">
 
     <div class="cart-info">
         <h3>{{ item.balloon.title }}</h3>
-        <p>{{ item.balloon.price }} ₽</p>
+        <p>{{ item.balloon.price }} р.</p>
 
         <div class="cart-controls">
             <form action="{% url 'balloon:cart_decrease' item.balloon.id %}" method="post">
@@ -21,17 +223,41 @@
                 <button>+</button>
             </form>
         </div>
+            <form action="{% url 'balloon:cart_delete' item.balloon.id %}" method="post" style="margin-top:10px;">
+                {% csrf_token %}
+                <button class="fav-btn" style="background:#ffdddd;">Удалить</button>
+            </form>
 
         <form action="{% url 'balloon:toggle_favorite' item.balloon.id %}" method="post">
             {% csrf_token %}
             {% if item.balloon.id in favorite_ids %}
-                <button class="fav-btn">★ В избранном</button>
+                <button class="fav-btn">★</button>
             {% else %}
-                <button class="fav-btn">☆ В избранное</button>
+                <button class="fav-btn">☆</button>
             {% endif %}
         </form>
     </div>
 </div>
-{% empty %}
-<p>Корзина пуста</p>
 {% endfor %}
+
+    <div class="cart-summary">
+        <p>Общее количество: <strong>{{ total_quantity }}</strong></p>
+        <p>Общая сумма: <strong>{{ total_price }} р.</strong></p>
+
+        <div class="order-form">
+            <h3>Оформление заказа</h3>
+
+            <form action="{% url 'balloon:make_order' %}" method="post">
+                {% csrf_token %}
+                {{ form.as_p }}
+                <button class="order-btn">Оформить заказ</button>
+            </form>
+        </div>
+
+    </div>
+
+{% else %}
+    <p class="empty-cart">Корзина пуста</p>
+{% endif %}
+
+{% endblock %}
