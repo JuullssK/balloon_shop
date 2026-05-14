@@ -11,6 +11,40 @@
     </div>
 </div>
 
+<h3 class="section-title">Мои заказы</h3>
+
+<div class="reviews-container">
+
+    {% if my_orders %}
+        {% for order in my_orders %}
+            <div class="review-card">
+
+                <div class="review-header">
+                    <span class="review-user">Заказ №{{ order.id }}</span>
+                    <span class="review-date">{{ order.created_at|date:"d.m.Y H:i" }}</span>
+                </div>
+
+                <p class="review-text">
+                    <strong>Сумма:</strong> {{ order.total_price }} BYN<br>
+                    <strong>Статус:</strong> {{ order.get_status_display }}
+                </p>
+
+                <p class="review-text">
+                    <strong>Товары:</strong><br>
+                    {% for item in order.orderitem_set.all %}
+                        — {{ item.balloon.title }} ({{ item.quantity }} шт.)<br>
+                    {% endfor %}
+                </p>
+
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="no-reviews">Вы ещё не оформляли заказы.</p>
+    {% endif %}
+
+</div>
+
+
 <h3 class="section-title">Мои комментарии</h3>
 
 <div class="reviews-container">

@@ -6,6 +6,7 @@ from .models import Category
 from .models import Review
 from .models import CartItem
 from .models import OrderItem
+from .models import Order
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
@@ -147,7 +148,12 @@ def delete_review(request, review_id):
 @login_required
 def profile_view(request):
     my_reviews = Review.objects.filter(user=request.user).order_by('-created_at')
-    return render(request, 'balloon/profile.html', {'my_reviews': my_reviews})
+    my_orders = Order.objects.filter(user=request.user).order_by('-id')
+    
+    return render(request, 'balloon/profile.html', {
+        'my_reviews': my_reviews,
+        'my_orders': my_orders,
+        })
 
 @login_required
 def delete_review(request, pk):
